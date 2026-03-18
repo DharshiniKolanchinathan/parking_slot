@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Book a Slot - {{ area.name }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 1rem; align-items: baseline; margin-bottom: 2rem;">
+    <a href="{% url 'area_list' %}" style="color: var(--text-secondary); text-decoration: none;"><i class="fas fa-arrow-left"></i> Back</a>
+    <h1>Available Slots in {{ area.name }}</h1>
+</div>
+
+<div class="glass-card">
+    <div class="slots-grid">
+        {% for slot in slots %}
+        <div class="slot-card slot-available" style="padding: 1.5rem; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem;">{{ slot.slot_number }}</div>
+            <a href="{% url 'book_slot' slot.id %}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem; width: 100%;">Book Now</a>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--text-secondary);">
+            <i class="fas fa-sad-tear fa-3x" style="margin-bottom: 1.5rem; opacity: 0.5;"></i>
+            <h3>No slots available right now</h3>
+            <p>Please check back later or try another parking area.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div style="margin-top: 2rem; padding: 1.5rem; border-radius: 12px; background: rgba(59, 130, 246, 0.1); border-left: 4px solid var(--info);">
+    <h4 style="color: var(--info); margin-bottom: 0.5rem;"><i class="fas fa-info-circle"></i> Booking Policy</h4>
+    <p style="font-size: 0.9rem; color: var(--text-secondary);">Your reservation will be valid for 30 minutes. Please arrive at the parking area and show your booking ID to the administrator for entry.</p>
+</div>
+{% endblock %}

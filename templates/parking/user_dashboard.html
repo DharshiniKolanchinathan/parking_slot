@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard - SmartPark{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Howdy, {{ user.username }}!</h1>
+    <a href="{% url 'area_list' %}" class="btn btn-primary">Book New Slot</a>
+</div>
+
+<div class="glass-card" style="margin-bottom: 2rem;">
+    <h3 style="margin-bottom: 1.5rem;">My Active Bookings</h3>
+    {% for booking in history %}
+        {% if booking.status == 'active' %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--info);">
+            <div>
+                <h4 style="margin-bottom: 0.25rem;">{{ booking.parking_slot.parking_area.name }}</h4>
+                <p style="color: var(--text-secondary);">Slot: {{ booking.parking_slot.slot_number }} | Date: {{ booking.booking_time|date:"M d, H:i" }}</p>
+                {% if booking.entry_time %}
+                    <p style="color: var(--success); font-size: 0.9rem; margin-top: 0.5rem;"><i class="fas fa-clock"></i> Parked at {{ booking.entry_time|date:"H:i" }}</p>
+                {% else %}
+                    <p style="color: var(--warning); font-size: 0.9rem; margin-top: 0.5rem;"><i class="fas fa-hourglass-start"></i> Waiting for entry</p>
+                {% endif %}
+            </div>
+            <a href="{% url 'cancel_booking' booking.id %}" class="btn" style="background: rgba(239, 68, 68, 0.2); color: var(--danger);">Cancel</a>
+        </div>
+        {% endif %}
+    {% empty %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 1rem;">You have no active bookings.</p>
+    {% endfor %}
+</div>
+
+<div class="glass-card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3>My Booking History</h3>
+        <form method="GET" style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="date" name="date" value="{{ request.GET.date }}" style="width: 150px;">
+            <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Filter</button>
+            <a href="{% url 'home' %}" class="btn" style="padding: 0.5rem 1rem; background: rgba(255,255,255,0.1);">Reset</a>
+        </form>
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; color: var(--text-secondary); border-bottom: 1px solid var(--glass-border);">
+                <th style="padding: 1rem;">Area</th>
+                <th style="padding: 1rem;">Slot</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in history %}
+            <tr style="border-bottom: 1px solid var(--glass-border);">
+                <td style="padding: 1rem;">{{ booking.parking_slot.parking_area.name }}</td>
+                <td style="padding: 1rem;">{{ booking.parking_slot.slot_number }}</td>
+                <td style="padding: 1rem;">
+                    <span style="padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; background: {% if booking.status == 'completed' %}rgba(16, 185, 129, 0.2){% elif booking.status == 'cancelled' %}rgba(239, 68, 68, 0.2){% else %}rgba(59, 130, 246, 0.2){% endif %}; color: {% if booking.status == 'completed' %}#10b981{% elif booking.status == 'cancelled' %}#ef4444{% else %}#3b82f6{% endif %};">
+                        {{ booking.get_status_display }}
+                    </span>
+                </td>
+                <td style="padding: 1rem; color: var(--text-secondary);">{{ booking.booking_time|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

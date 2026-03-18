@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Areas - SmartPark{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 2rem;">
+    <div style="flex: 1;">
+        <h1>Parking Areas</h1>
+        <div style="margin-top: 2rem;">
+            {% for area in areas %}
+            <div class="glass-card" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="margin-bottom: 0.25rem;">{{ area.name }}</h3>
+                    <p style="color: var(--text-secondary);"><i class="fas fa-map-marker-alt"></i> {{ area.location }}</p>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">
+                        Admin: {% if area.admin %}{{ area.admin.username }}{% else %}<span style="color: var(--warning);">Unassigned</span>{% endif %}
+                    </p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+                    <div style="text-align: right;">
+                        <div class="stat-value" style="font-size: 1.5rem;">{{ area.slots.count }}</div>
+                        <div class="stat-label">Slots</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button onclick="editArea('{{ area.id }}', '{{ area.name }}', '{{ area.location }}', '{{ area.admin.id|default:'' }}')" class="btn" style="background: rgba(59, 130, 246, 0.2); color: #3b82f6; padding: 0.5rem;">Edit</button>
+                        <form method="POST" onsubmit="return confirm('WARNING: Deleting area will remove all slots and bookings. Are you sure?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="area_id" value="{{ area.id }}">
+                            <input type="hidden" name="action" value="delete">
+                            <button type="submit" class="btn" style="background: rgba(239, 68, 68, 0.2); color: var(--danger); padding: 0.5rem;">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="width: 350px;">
+        <div class="glass-card">
+            <h3 id="formTitle">Add New Area</h3>
+            <form method="POST" style="margin-top: 1.5rem;" id="areaForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="formAction" value="create">
+                <input type="hidden" name="area_id" id="editAreaId" value="">
+                
+                <div class="form-group">
+                    <label>Area Name</label>
+                    <input type="text" name="name" id="formName" placeholder="e.g. City Mall" required>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" name="location" id="formLocation" placeholder="e.g. Downtown" required>
+                </div>
+                <div class="form-group">
+                    <label>Assign Admin</label>
+                    <select name="admin_id" id="formAdmin">
+                        <option value="">-- No Admin --</option>
+                        {% for admin in admins %}
+                            <option value="{{ admin.id }}">{{ admin.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" id="formSubmitBtn" class="btn btn-primary" style="width: 100%;">Create Area</button>
+                <button type="button" id="cancelEdit" onclick="resetForm()" class="btn" style="width: 100%; margin-top: 0.5rem; background: rgba(255,255,255,0.1); display: none;">Cancel</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editArea(id, name, location, adminId) {
+    document.getElementById('formTitle').innerText = 'Edit Area: ' + name;
+    document.getElementById('formName').value = name;
+    document.getElementById('formLocation').value = location;
+    document.getElementById('formAdmin').value = adminId;
+    document.getElementById('editAreaId').value = id;
+    document.getElementById('formAction').value = 'edit';
+    document.getElementById('formSubmitBtn').innerText = 'Update Area';
+    document.getElementById('formSubmitBtn').className = 'btn btn-secondary';
+    document.getElementById('cancelEdit').style.display = 'block';
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForm() {
+    document.getElementById('formTitle').innerText = 'Add New Area';
+    document.getElementById('formName').value = '';
+    document.getElementById('formLocation').value = '';
+    document.getElementById('formAdmin').value = '';
+    document.getElementById('editAreaId').value = '';
+    document.getElementById('formAction').value = 'create';
+    document.getElementById('formSubmitBtn').innerText = 'Create Area';
+    document.getElementById('formSubmitBtn').className = 'btn btn-primary';
+    document.getElementById('cancelEdit').style.display = 'none';
+}
+</script>
+{% endblock %}

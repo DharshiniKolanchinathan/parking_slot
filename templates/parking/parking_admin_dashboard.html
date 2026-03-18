@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - SmartPark{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>{{ area.name }} Dashboard</h1>
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <form method="GET" style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="date" name="date" value="{{ request.GET.date }}" style="width: 150px;">
+            <input type="text" name="user" placeholder="Search user..." value="{{ request.GET.user }}" style="width: 150px;">
+            <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Filter</button>
+            <a href="{% url 'home' %}" class="btn" style="padding: 0.5rem 1rem; background: rgba(255,255,255,0.1);">Reset</a>
+        </form>
+        <a href="{% url 'slot_management' %}" class="btn btn-primary">Manage Slots</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="glass-card stat-item">
+        <div class="stat-value">{{ total_slots }}</div>
+        <div class="stat-label">Total Slots</div>
+    </div>
+    <div class="glass-card stat-item" style="border-color: var(--danger)">
+        <div class="stat-value" style="color: var(--danger)">{{ occupied_slots }}</div>
+        <div class="stat-label">Parked Vehicles</div>
+    </div>
+    <div class="glass-card stat-item" style="border-color: var(--success)">
+        <div class="stat-value" style="color: var(--success)">{{ available_slots }}</div>
+        <div class="stat-label">Empty Slots</div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <h3 style="margin-bottom: 1.5rem;">Incoming Reservations / Active Parkings</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; color: var(--text-secondary); border-bottom: 1px solid var(--glass-border);">
+                <th style="padding: 1rem;">User</th>
+                <th style="padding: 1rem;">Slot</th>
+                <th style="padding: 1rem;">Entry Time</th>
+                <th style="padding: 1rem;">Exit Time</th>
+                <th style="padding: 1rem;">Duration</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for res in reservations %}
+            <tr style="border-bottom: 1px solid var(--glass-border);">
+                <td style="padding: 1rem;">{{ res.user.username }}</td>
+                <td style="padding: 1rem;">{{ res.parking_slot.slot_number }}</td>
+                <td style="padding: 1rem; color: var(--text-secondary);">{{ res.entry_time|date:"H:i"|default:"-" }}</td>
+                <td style="padding: 1rem; color: var(--text-secondary);">{{ res.exit_time|date:"H:i"|default:"-" }}</td>
+                <td style="padding: 1rem; color: var(--text-secondary);">{{ res.duration }}</td>
+                <td style="padding: 1rem;">
+                    <span style="padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; 
+                        background: {% if res.detailed_status == 'Parked' %}rgba(59, 130, 246, 0.2){% elif res.detailed_status == 'Completed' %}rgba(16, 185, 129, 0.2){% else %}rgba(245, 158, 11, 0.2){% endif %}; 
+                        color: {% if res.detailed_status == 'Parked' %}#3b82f6{% elif res.detailed_status == 'Completed' %}#10b981{% else %}#f59e0b{% endif %};">
+                        {{ res.detailed_status }}
+                    </span>
+                </td>
+                <td style="padding: 1rem;">
+                    {% if res.status == 'active' %}
+                    <form method="POST" action="{% url 'mark_entry_exit' res.id %}" style="display: flex; gap: 0.5rem;">
+                        {% csrf_token %}
+                        {% if not res.entry_time %}
+                            <button type="submit" name="action" value="entry" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Mark Entry</button>
+                        {% else %}
+                            <button type="submit" name="action" value="exit" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Mark Exit</button>
+                        {% endif %}
+                    </form>
+                    {% else %}
+                        <span style="color: var(--text-secondary); font-size: 0.8rem;">N/A</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="padding: 2rem; text-align: center; color: var(--text-secondary);">No active reservations</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

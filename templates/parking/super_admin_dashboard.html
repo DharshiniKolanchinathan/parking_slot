@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Super Admin Dashboard - SmartPark{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Overview</h1>
+    <form method="GET" style="display: flex; gap: 0.5rem; align-items: center;">
+        <input type="date" name="date" value="{{ request.GET.date }}" style="width: 150px;">
+        <select name="area" style="width: 150px;">
+            <option value="">All Areas</option>
+            {% for area in areas %}
+                <option value="{{ area.id }}" {% if request.GET.area == area.id|stringformat:"i" %}selected{% endif %}>{{ area.name }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="user" placeholder="Search user..." value="{{ request.GET.user }}" style="width: 150px;">
+        <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Filter</button>
+        <a href="{% url 'home' %}" class="btn" style="padding: 0.5rem 1rem; background: rgba(255,255,255,0.1);">Reset</a>
+    </form>
+</div>
+
+
+<div class="stats-grid">
+    <div class="glass-card stat-item">
+        <div class="stat-value">{{ total_areas }}</div>
+        <div class="stat-label">Parking Areas</div>
+    </div>
+    <div class="glass-card stat-item">
+        <div class="stat-value">{{ total_slots }}</div>
+        <div class="stat-label">Total Slots</div>
+    </div>
+    <div class="glass-card stat-item" style="border-color: var(--danger)">
+        <div class="stat-value" style="color: var(--danger)">{{ occupied_slots }}</div>
+        <div class="stat-label">Occupied</div>
+    </div>
+    <div class="glass-card stat-item" style="border-color: var(--success)">
+        <div class="stat-value" style="color: var(--success)">{{ available_slots }}</div>
+        <div class="stat-label">Available</div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <h3 style="margin-bottom: 1.5rem;">Recent Bookings</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; color: var(--text-secondary); border-bottom: 1px solid var(--glass-border);">
+                <th style="padding: 1rem;">User</th>
+                <th style="padding: 1rem;">Area</th>
+                <th style="padding: 1rem;">Slot</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Duration</th>
+                <th style="padding: 1rem;">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in recent_bookings %}
+            <tr style="border-bottom: 1px solid var(--glass-border);">
+                <td style="padding: 1rem;">{{ booking.user.username }}</td>
+                <td style="padding: 1rem;">{{ booking.parking_slot.parking_area.name }}</td>
+                <td style="padding: 1rem;">{{ booking.parking_slot.slot_number }}</td>
+                <td style="padding: 1rem;">
+                    <span style="padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; 
+                        background: {% if booking.detailed_status == 'Parked' %}rgba(59, 130, 246, 0.2){% elif booking.detailed_status == 'Completed' %}rgba(16, 185, 129, 0.2){% else %}rgba(245, 158, 11, 0.2){% endif %}; 
+                        color: {% if booking.detailed_status == 'Parked' %}#3b82f6{% elif booking.detailed_status == 'Completed' %}#10b981{% else %}#f59e0b{% endif %};">
+                        {{ booking.detailed_status }}
+                    </span>
+                </td>
+                <td style="padding: 1rem; color: var(--text-secondary);">{{ booking.duration }}</td>
+                <td style="padding: 1rem; color: var(--text-secondary);">{{ booking.booking_time|date:"M d, H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-secondary);">No bookings found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - SmartPark{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 4rem auto;">
+    <div class="glass-card">
+        <h2 style="margin-bottom: 2rem; text-align: center; background: var(--secondary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Create Account</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role">
+                    <option value="user">User (Car Owner)</option>
+                    <option value="parking_admin">Parking Admin</option>
+                    <option value="super_admin">Super Admin</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary" style="width: 100%;">Get Started</button>
+        </form>
+        <p style="margin-top: 1.5rem; text-align: center; color: var(--text-secondary);">
+            Already have an account? <a href="{% url 'login' %}" style="color: #13f1fc; text-decoration: none;">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
